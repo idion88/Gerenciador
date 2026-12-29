@@ -548,7 +548,7 @@ table.simple th.th-sort:hover, table.simple th.th-sort.on{color:var(--primary-da
 .aporte-txt{font-size:14.5px; line-height:1.6; margin:0 0 14px; color:var(--ink);}
 .aporte-opcoes{display:flex; flex-direction:column; gap:8px;}
 .aporte-opcoes[hidden]{display:none;}
-.origem-opcoes{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+.origem-opcoes{display:grid; grid-template-columns:repeat(auto-fit,minmax(105px,1fr)); gap:8px;}
 .origem-op{padding:9px 10px; border:2px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); font:inherit; font-weight:600; cursor:pointer;}
 .origem-op.on{border-color:var(--primary); background:var(--primary-soft);}
 #vOrigem{grid-template-columns:1fr 1fr 1fr;}
@@ -978,6 +978,7 @@ table.simple th.th-sort:hover, table.simple th.th-sort.on{color:var(--primary-da
               <option value="saida">Saída (−)</option>
             </select>
           </div>
+          
           <div class="field">
             <label>Data</label>
             <input type="date" id="cxData">
@@ -989,6 +990,10 @@ table.simple th.th-sort:hover, table.simple th.th-sort.on{color:var(--primary-da
           <div class="field">
             <label>Valor</label>
             <input type="number" id="cxValor" step="0.01" min="0" placeholder="0,00">
+          </div>
+          <div class="field">
+            <label>Caixa <span class="hint">(pode marcar mais de um)</span></label>
+            <div id="cxForma"></div>
           </div>
           <button class="btn primary" id="cxAdd" style="width:100%; justify-content:center;">Adicionar lançamento</button>
         </div>
@@ -1025,8 +1030,9 @@ table.simple th.th-sort:hover, table.simple th.th-sort.on{color:var(--primary-da
           <div class="field" style="margin:0;">
             <label>Vai para</label>
             <select id="hpForma">
-              <option value="">Pix e Dinheiro</option>
-              <option value="pix">Só Pix (inclui Leo Maia e Satsails)</option>
+              <option value="">Pix, DePix e Dinheiro</option>
+              <option value="pix">Só Pix</option>
+              <option value="depix">Só DePix (Leo Maia e Satsails)</option>
               <option value="dinheiro">Só Dinheiro</option>
             </select>
           </div>
@@ -1076,6 +1082,10 @@ table.simple th.th-sort:hover, table.simple th.th-sort.on{color:var(--primary-da
             <div class="field">
               <label>Descrição</label>
               <input type="text" id="despDescricao" placeholder="Ex: Compra de embalagens" required>
+            </div>
+            <div class="field">
+              <label>Saiu do caixa <span class="hint">(pode marcar mais de um)</span></label>
+              <div id="despForma"></div>
             </div>
             <div class="field-row cols-2">
               <div class="field">
@@ -1228,7 +1238,7 @@ table.simple th.th-sort:hover, table.simple th.th-sort.on{color:var(--primary-da
             <input type="text" id="vProduto" placeholder="Digite o nome do produto" style="display:none; margin-top:8px;">
           </div>
           <div class="field">
-            <label>Cliente <span class="hint">(opcional)</span></label>
+            <label>Cliente <span class="hint">(obrigatório)</span></label>
             <input type="text" id="vCliente" placeholder="Ex: Maria Souza">
           </div>
         </div>
@@ -1253,17 +1263,8 @@ table.simple th.th-sort:hover, table.simple th.th-sort.on{color:var(--primary-da
           </div>
         </div>
         <div class="field">
-          <label>O dinheiro emprestado saiu do</label>
-          <div class="origem-opcoes" id="vOrigem">
-            <button type="button" class="origem-op on" data-origem="pix">📲 Pix</button>
-            <button type="button" class="origem-op" data-origem="dinheiro">💵 Dinheiro</button>
-            <button type="button" class="origem-op" data-origem="misto">📲+💵 Os dois</button>
-          </div>
-          <div class="origem-misto" id="vMistoBox" hidden>
-            <label for="vMistoDinheiro">Quanto saiu em dinheiro (R$)</label>
-            <input type="number" class="amount" id="vMistoDinheiro" step="0.01" min="0" placeholder="0,00">
-            <div class="origem-misto-txt" id="vMistoTxt">O resto do custo sai do Pix.</div>
-          </div>
+          <label>O dinheiro emprestado saiu do <span class="hint">(pode marcar mais de um)</span></label>
+          <div id="vOrigem"></div>
         </div>
         <div class="field-row cols-2">
           <div class="field">
@@ -1545,7 +1546,8 @@ table.simple th.th-sort:hover, table.simple th.th-sort.on{color:var(--primary-da
         <label>O dinheiro entrou no</label>
         <div class="origem-opcoes" id="aporteOrigem">
           <button type="button" class="origem-op on" data-origem="pix">📲 Pix</button>
-          <button type="button" class="origem-op" data-origem="dinheiro">💵 Dinheiro</button>
+          <button type="button" class="origem-op" data-origem="depix">🟣 DePix</button>
+            <button type="button" class="origem-op" data-origem="dinheiro">💵 Dinheiro</button>
         </div>
       </div>
       <div class="aporte-opcoes" id="aporteOpcoes">
@@ -1573,6 +1575,10 @@ table.simple th.th-sort:hover, table.simple th.th-sort.on{color:var(--primary-da
         <div class="cr-conta" id="crContaPix"></div>
       </div>
       <div class="cr-bolso">
+        <div class="field"><label for="crDepix">🟣 DePix (R$)</label><input type="text" id="crDepix" inputmode="decimal" placeholder="0,00"></div>
+        <div class="cr-conta" id="crContaDepix"></div>
+      </div>
+      <div class="cr-bolso">
         <div class="field"><label for="crMao">💵 Dinheiro (R$)</label><input type="text" id="crMao" inputmode="decimal" placeholder="0,00"></div>
         <div class="cr-conta" id="crContaMao"></div>
       </div>
@@ -1580,6 +1586,22 @@ table.simple th.th-sort:hover, table.simple th.th-sort.on{color:var(--primary-da
       <div class="cr-dif" id="crDif"></div>
       <div class="dup-dica" id="crNegAviso" hidden style="margin:8px 0 0;"></div>
       <button class="btn primary" id="crSalvar" style="width:100%; justify-content:center; margin-top:12px;">✓ Está certo</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: EDITAR REGISTRO DO CAIXA -->
+<div class="modal-overlay" id="modalEditMov" hidden>
+  <div class="modal-box" style="max-width:420px;">
+    <div class="modal-head"><h2>Corrigir registro</h2><button class="icon-btn" id="closeModalEditMov" title="Fechar">✕</button></div>
+    <div class="modal-body">
+      <p class="dup-dica" id="edInfo"></p>
+      <div class="field"><label for="edValor">Valor (R$)</label><input type="number" id="edValor" step="0.01" min="0"></div>
+      <div class="field"><label for="edData">Data</label><input type="date" id="edData"></div>
+      <div class="field"><label for="edForma">Forma / caixa</label><select id="edForma"></select></div>
+      <div class="field" id="edCaixaBox"><label>Caixa (pode marcar mais de um)</label><div id="edCaixa"></div></div>
+      <div class="field" id="edDescBox"><label for="edDesc">Descrição</label><input type="text" id="edDesc"></div>
+      <button class="btn primary" id="edSalvar" style="width:100%; justify-content:center;">Salvar correção</button>
     </div>
   </div>
 </div>
@@ -2144,7 +2166,7 @@ function migrateSales(){
       if(typeof inst.credit !== 'number') inst.credit = 0;
       if(!Array.isArray(inst.payments)) inst.payments = [];
       // converte modelo antigo (paidValue/paidDate/paymentMethod) para payments[]
-      if(inst.paid && inst.payments.length === 0){
+      if(inst.paid && inst.payments.length === 0 && !(Number(inst.credit) > 0)){
         const valor = (inst.paidValue !== undefined && inst.paidValue !== null) ? inst.paidValue : inst.value;
         inst.payments.push({
           id: uid(),
@@ -2373,29 +2395,70 @@ function getParcelaDatasFromInputs(){
   return [...document.querySelectorAll('#parcelaDatasList .parcelaDataInput')].map(inp => inp.value);
 }
 
-let vendaOrigem = 'pix';   // pix | dinheiro | misto (parte em dinheiro, o resto no Pix)
-function definirOrigemVenda(o){
-  vendaOrigem = ['dinheiro', 'misto'].includes(o) ? o : 'pix';
-  document.querySelectorAll('#vOrigem .origem-op').forEach(b => b.classList.toggle('on', b.dataset.origem === vendaOrigem));
-  document.getElementById('vMistoBox').hidden = vendaOrigem !== 'misto';
-  if(vendaOrigem === 'misto') atualizarMisto();
+/* ---- Marcar de onde saiu (um ou mais caixas) ---- */
+function seletorCaixa(id, totalDe){
+  const box = document.getElementById(id);
+  const ops = [['pix','📲 Pix'],['depix','🟣 DePix'],['mao','💵 Dinheiro']];
+  box.innerHTML = `<div class="origem-opcoes">${ops.map(([k,n]) => `<button type="button" class="origem-op" data-b="${k}" aria-pressed="false">${n}</button>`).join('')}</div>
+    <div class="origem-misto" hidden>${ops.map(([k]) => `<div data-linha="${k}"><label>Quanto em ${NOME_BOLSO[k]} (R$)</label><input type="number" class="amount" data-v="${k}" step="0.01" min="0" placeholder="0,00"></div>`).join('')}
+    <div class="origem-misto-txt"></div></div>`;
+  let marcados = ['pix'];
+  const inp = (k) => box.querySelector(`[data-v="${k}"]`);
+  const r2 = (v) => Math.round(v * 100) / 100;
+  function partes(){
+    const total = r2(totalDe() || 0), p = { pix:0, depix:0, mao:0 };
+    const ultimo = marcados[marcados.length - 1];
+    let soma = 0;
+    marcados.slice(0, -1).forEach(k => { p[k] = r2(lerValorBR(inp(k).value)); soma = r2(soma + p[k]); });
+    p[ultimo] = r2(total - soma);
+    return { p, total, ultimo };
+  }
+  function desenhar(){
+    box.querySelectorAll('[data-b]').forEach(b => { const on = marcados.includes(b.dataset.b); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    const misto = box.querySelector('.origem-misto');
+    misto.hidden = marcados.length < 2;
+    const { p, total, ultimo } = partes();
+    box.querySelectorAll('[data-linha]').forEach(l => l.style.display = marcados.includes(l.dataset.linha) && l.dataset.linha !== ultimo ? '' : 'none');
+    const txt = box.querySelector('.origem-misto-txt'), f = window.fmtBRLReal;
+    txt.className = 'origem-misto-txt' + (p[ultimo] < -0.005 ? ' neg' : '');
+    txt.textContent = !total ? 'Preencha o valor para ver a divisão.'
+      : p[ultimo] < -0.005 ? `As partes passam do total (${f(total)}).`
+      : marcados.map(k => `${NOME_BOLSO[k]} ${f(p[k])}`).join(' + ') + ` = ${f(total)}`;
+  }
+  box.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-b]'); if(!b) return;
+    const k = b.dataset.b;
+    let novo = marcados.includes(k) ? marcados.filter(x => x !== k) : [...marcados, k];
+    if(!novo.length) novo = marcados;
+    marcados = BOLSOS.filter(x => novo.includes(x));
+    desenhar();
+  });
+  box.addEventListener('input', desenhar);
+  return {
+    atualizar: desenhar,
+    // carrega um registro salvo
+    set(reg, total){
+      box.querySelectorAll('input').forEach(i => i.value = '');
+      if(reg && reg.origemCaixa === 'misto'){
+        const x = custoPorBolso({ ...reg, cost: total });
+        marcados = BOLSOS.filter(b => x[b] > 0.005);
+        marcados.forEach(k => inp(k).value = x[k]);
+      } else marcados = [bolsoOrigem(reg && reg.origemCaixa)];
+      desenhar();
+    },
+    // devolve os campos para gravar, ou null (com aviso) se a divisão não fecha
+    ler(){
+      const { p, total } = partes();
+      if(marcados.length < 2) return { origemCaixa: marcados[0] === 'mao' ? 'dinheiro' : marcados[0], origemDinheiro: undefined, origemDepix: undefined };
+      if(marcados.some(k => !(p[k] > 0.005))){ toast(`Confira a divisão: cada caixa marcado precisa de um valor e a soma tem que dar ${window.fmtBRLReal(total)}.`, true); return null; }
+      return { origemCaixa:'misto', origemDinheiro: p.mao, origemDepix: p.depix };
+    }
+  };
 }
-// mostra na hora quanto vai sair de cada lado
-function atualizarMisto(){
-  const custo = Number(document.getElementById('vCusto').value) || 0;
-  const din = lerValorBR(document.getElementById('vMistoDinheiro').value);
-  const el = document.getElementById('vMistoTxt'), fmt = window.fmtBRLReal || fmtBRL;
-  if(!custo){ el.textContent = 'Preencha o valor de custo para ver a divisão.'; el.className = 'origem-misto-txt'; return; }
-  if(din > custo + 0.005){ el.textContent = `O valor em dinheiro passa do custo (${fmt(custo)}).`; el.className = 'origem-misto-txt neg'; return; }
-  el.className = 'origem-misto-txt';
-  el.innerHTML = `💵 Dinheiro <b>${fmt(din)}</b> + 📲 Pix <b>${fmt(Math.max(0, custo - din))}</b> = ${fmt(custo)}`;
-}
-document.getElementById('vMistoDinheiro').addEventListener('input', atualizarMisto);
-document.getElementById('vCusto').addEventListener('input', () => { if(vendaOrigem === 'misto') atualizarMisto(); });
-document.getElementById('vOrigem').addEventListener('click', (e) => { const b = e.target.closest('[data-origem]'); if(b) definirOrigemVenda(b.dataset.origem); });
+const valorDe = (id) => () => parseFloat(document.getElementById(id).value) || 0;
+document.getElementById('vCusto').addEventListener('input', () => origemVenda.atualizar());
 function openVendaModal(saleId=null){
-  document.getElementById('vMistoDinheiro').value = '';
-  definirOrigemVenda('pix');
+  origemVenda.set(null, 0);
   const form = document.getElementById('formVenda');
   form.reset();
   document.getElementById('vendaId').value = '';
@@ -2434,8 +2497,7 @@ function openVendaModal(saleId=null){
       document.getElementById('vCusto').value = sale.cost;
       document.getElementById('vVenda').value = sale.sale;
       document.getElementById('vNotas').value = sale.notes || '';
-      document.getElementById('vMistoDinheiro').value = sale.origemCaixa === 'misto' ? String(sale.origemDinheiro || 0) : '';
-      definirOrigemVenda(sale.origemCaixa || 'pix');
+      origemVenda.set(sale, Number(sale.cost) || 0);
       if(sale.paymentType === 'parcelado'){
         document.getElementById('parceloFields').style.display = 'block';
         document.getElementById('vParcelas').value = sale.installments.length;
@@ -2536,23 +2598,22 @@ document.getElementById('formVenda').addEventListener('submit', async (e) => {
     document.getElementById('vProduto').focus();
     return;
   }
-  let origemDinheiro = 0;
-  if(vendaOrigem === 'misto'){
-    origemDinheiro = Math.round(lerValorBR(document.getElementById('vMistoDinheiro').value) * 100) / 100;
-    if(origemDinheiro <= 0 || origemDinheiro > cost + 0.005){
-      toast(origemDinheiro <= 0 ? 'Informe quanto saiu em dinheiro.' : 'O valor em dinheiro não pode passar do custo.', true);
-      document.getElementById('vMistoDinheiro').focus();
-      return;
-    }
+  // nome obrigatório na venda nova (e não deixa apagar o nome numa edição)
+  const nomeCliente = document.getElementById('vCliente').value.trim();
+  if(!nomeCliente && (existingIdx < 0 || state.sales[existingIdx].client)){
+    toast('Informe o nome do cliente.', true);
+    document.getElementById('vCliente').focus();
+    return;
   }
+  const origem = origemVenda.ler();
+  if(!origem) return;
 
   // editar NÃO apaga o que o formulário não mostra (vínculo de cliente, conta unificada, bônus…)
   const anterior = existingIdx >= 0 ? state.sales[existingIdx] : {};
   const record = {
     ...anterior,
     id, date,
-    origemCaixa: vendaOrigem,
-    origemDinheiro: vendaOrigem === 'misto' ? origemDinheiro : undefined,
+    ...origem,
     product: produto,
     client: document.getElementById('vCliente').value.trim(),
     cpf: document.getElementById('vCpf').value.trim(),
@@ -2560,6 +2621,7 @@ document.getElementById('formVenda').addEventListener('submit', async (e) => {
     notes: document.getElementById('vNotas').value.trim(),
   };
 
+  const efeitoAntes = existingIdx >= 0 ? efeitoVenda(anterior) : null;
   if(existingIdx >= 0) state.sales[existingIdx] = record;
   else state.sales.push(record);
 
@@ -2567,6 +2629,7 @@ document.getElementById('formVenda').addEventListener('submit', async (e) => {
   recomputeSaleCredits(record);
 
   await saveSales();
+  if(efeitoAntes) await ajustarConferido(efeitoAntes, efeitoVenda(record));
   closeVendaModal();
   toast(existingIdx >= 0 ? 'Venda atualizada ✓' : 'Venda registrada ✓');
   renderAll();
@@ -3585,19 +3648,24 @@ window.deleteExpense = async (id) => {
 };
 
 /* ---------------- Despesas ---------------- */
+document.getElementById('despValor').addEventListener('input', () => origemDespesa.atualizar());
 document.getElementById('despData').value = todayISO();
 document.getElementById('formDespesa').addEventListener('submit', async (e) => {
   e.preventDefault();
+  const origemDesp = origemDespesa.ler();
+  if(!origemDesp) return;
   state.expenses.push({
     id: uid(),
     date: document.getElementById('despData').value,
     category: document.getElementById('despCategoria').value,
+    ...origemDesp,
     description: document.getElementById('despDescricao').value.trim(),
     value: parseFloat(document.getElementById('despValor').value) || 0,
   });
   await saveExpenses();
   e.target.reset();
   document.getElementById('despData').value = todayISO();
+  origemDespesa.set(null, 0);
   toast('Despesa adicionada ✓');
   renderAll();
   setTimeout(() => abrirAporte(false), 400);
@@ -3791,7 +3859,7 @@ function renderPagamentos(){
 
   let lista = hpTodos();
   if(dia) lista = lista.filter(x => regMode ? x.regDia === dia : x.p.date === dia);
-  if(forma) lista = lista.filter(x => x.bolso === (forma === 'dinheiro' ? 'mao' : 'pix'));
+  if(forma) lista = lista.filter(x => x.bolso === bolsoOrigem(forma));
   if(q) lista = lista.filter(x => semAcento((x.s.client || '') + ' ' + (x.s.product || '')).includes(q));
   lista.sort(regMode
     ? (a, b) => (b.reg - a.reg) || (b.p.date || '').localeCompare(a.p.date || '')
@@ -3800,12 +3868,13 @@ function renderPagamentos(){
   // resumo
   const soma = (arr, k) => Math.round(arr.reduce((a, x) => a + x[k], 0) * 100) / 100;
   // só o que já conta no caixa (pagamento de 24h ainda pendente fica de fora)
-  const pix = lista.filter(x => x.bolso === 'pix' && !x.p.pending), din = lista.filter(x => x.bolso === 'mao' && !x.p.pending);
+  const pix = lista.filter(x => x.bolso === 'pix' && !x.p.pending), din = lista.filter(x => x.bolso === 'mao' && !x.p.pending), dep = lista.filter(x => x.bolso === 'depix' && !x.p.pending);
   const pend = lista.filter(x => x.p.pending);
   const diverg = lista.filter(x => x.regDia && x.p.date && x.regDia !== x.p.date).length;
   document.getElementById('hpResumo').innerHTML = `
     <div class="stat-card"><div class="label">${lista.length} pagamento(s)</div><div class="value">${fmtBRL(soma(lista,'valor'))}</div></div>
     <div class="stat-card"><div class="label">Pix (líquido)${pend.length ? ' · ' + pend.length + ' aguardando 24h fora' : ''}</div><div class="value">${fmtBRL(soma(pix,'liquido'))}</div></div>
+    <div class="stat-card"><div class="label">DePix (líquido)</div><div class="value">${fmtBRL(soma(dep,'liquido'))}</div></div>
     <div class="stat-card"><div class="label">Dinheiro</div><div class="value">${fmtBRL(soma(din,'liquido'))}</div></div>
     <div class="stat-card ${diverg ? 'accent-red' : ''}"><div class="label">Data diferente do registro</div><div class="value">${diverg}</div></div>`;
 
@@ -3825,7 +3894,7 @@ function renderPagamentos(){
   const mostra = lista.slice(0, hpLimite);
   listaEl.innerHTML = mostra.map(x => {
     const tags = [];
-    tags.push(`<span class="hp-tag">${escapeHtml(methodLabel(x.p.method))}${x.bolso === 'mao' ? '' : (x.p.method === 'pix' ? '' : ' → Pix')}</span>`);
+    tags.push(`<span class="hp-tag">${escapeHtml(methodLabel(x.p.method))}${x.bolso === 'mao' || x.p.method === 'pix' ? '' : ' → ' + NOME_BOLSO[x.bolso]}</span>`);
     tags.push(`<span class="hp-tag">Pago em ${fmtDate(x.p.date)}</span>`);
     tags.push(x.reg ? `<span class="hp-tag reg">Registrado em ${fmtStampLocal(x.reg)}</span>` : `<span class="hp-tag">Registro sem horário</span>`);
     const dd = hpDiasEntre(x.regDia, x.p.date);
@@ -3899,24 +3968,75 @@ function tempoNoCaixa(p){
    − despesas lançadas depois disso
    ± lançamentos manuais da aba Caixa (inclui os aportes)                                   */
 // Para onde vai cada forma de pagamento: dinheiro → Dinheiro; Pix, Leo Maia, Satsails e outros → Pix
-const bolsoDe = (metodo) => metodo === 'dinheiro' ? 'mao' : 'pix';
+const bolsoDe = (metodo) => metodo === 'dinheiro' ? 'mao' : (metodo === 'leomaia' || metodo === 'salsail') ? 'depix' : 'pix';
+const BOLSOS = ['pix', 'depix', 'mao'];
+const NOME_BOLSO = { pix:'Pix', depix:'DePix', mao:'Dinheiro' };
+// origem gravada nos lançamentos ('pix' | 'depix' | 'dinheiro') -> bolso
+const bolsoOrigem = (o) => o === 'dinheiro' ? 'mao' : o === 'depix' ? 'depix' : 'pix';
+// quanto de uma despesa/lançamento passou por cada bolso (aceita valor dividido)
+const partesDe = (reg) => custoPorBolso({ ...reg, cost: Number(reg.value) || 0 });
+function nomeOrigem(reg){
+  if(reg.origemCaixa !== 'misto') return NOME_BOLSO[bolsoOrigem(reg.origemCaixa)];
+  const p = partesDe(reg);
+  return BOLSOS.filter(b => p[b] > 0.005).map(b => `${NOME_BOLSO[b]} ${window.fmtBRLReal(p[b])}`).join(' + ');
+}
+// quanto de uma venda saiu de cada bolso
+function custoPorBolso(s){
+  const custo = Number(s.cost) || 0, out = { pix:0, depix:0, mao:0 };
+  if(s.origemCaixa === 'misto'){
+    out.mao = Math.min(custo, Math.max(0, Number(s.origemDinheiro) || 0));
+    out.depix = Math.min(custo - out.mao, Math.max(0, Number(s.origemDepix) || 0));
+    out.pix = custo - out.mao - out.depix;   // o resto sai do Pix
+  } else out[bolsoOrigem(s.origemCaixa)] = custo;
+  return out;
+}
+/* Correções em registros ANTERIORES à última conferência: o saldo conferido
+   já os continha, então a diferença é aplicada direto nele. */
+const zeroBolsos = () => ({ pix:0, depix:0, mao:0 });
+const inicioConferido = () => new Date(((state.settings && state.settings.caixaReal) || CAIXA_INICIAL).em).getTime() || 0;
+function efeitoPagamento(p){
+  const e = zeroBolsos();
+  if(p && !p.pending && tempoNoCaixa(p) <= inicioConferido()) e[bolsoDe(p.method)] = (Number(p.value) || 0) - paymentFeeOf(p);
+  return e;
+}
+function efeitoLancamento(reg, sinal){
+  const e = zeroBolsos();
+  if(idTempo(reg.id) <= inicioConferido()){ const x = partesDe(reg); BOLSOS.forEach(b => e[b] = sinal * x[b]); }
+  return e;
+}
+function efeitoVenda(s){
+  const e = zeroBolsos();
+  if(s && !s.unified && idTempo(s.id) <= inicioConferido()){ const c = custoPorBolso(s); BOLSOS.forEach(b => e[b] = -c[b]); }
+  return e;
+}
+async function ajustarConferido(antes, depois){
+  const dif = zeroBolsos();
+  BOLSOS.forEach(b => dif[b] = Math.round((depois[b] - antes[b]) * 100) / 100);
+  const mudou = BOLSOS.filter(b => Math.abs(dif[b]) >= 0.005);
+  if(!mudou.length) return;
+  const txt = mudou.map(b => `${NOME_BOLSO[b]}: ${dif[b] > 0 ? '+' : '−'} ${window.fmtBRLReal(Math.abs(dif[b]))}`).join('\n');
+  if(!confirm(`Este registro é anterior à última conferência do caixa.\n\nMover também no saldo?\n${txt}\n\nOK = mover · Cancelar = manter o saldo (se você já tinha acertado na conferência)`)) return;
+  const c = caixaReal();
+  state.settings.caixaReal = { pix: Math.round((c.pix0 + dif.pix) * 100) / 100, depix: Math.round((c.depix0 + dif.depix) * 100) / 100,
+                               mao: Math.round((c.mao0 + dif.mao) * 100) / 100, em: c.em };
+  await saveSettings();
+}
 function caixaReal(){
   const c = (state.settings && state.settings.caixaReal) || CAIXA_INICIAL;
   // versão anterior podia guardar só o total conferido: entra como Pix
   const temTotal = c.pix == null && c.total != null && isFinite(Number(c.total));
   const pix0 = temTotal ? Number(c.total) : (Number(c.pix) || 0), mao0 = temTotal ? 0 : (Number(c.mao) || 0);
+  const depix0 = Number(c.depix) || 0;
   const t0 = new Date(c.em).getTime() || 0;
   const novo = (id) => idTempo(id) > t0;
   const mov = { pix:{ recebido:0, emprestado:0, despesas:0, aportes:0, entradas:0, saidas:0 },
+                depix:{ recebido:0, emprestado:0, despesas:0, aportes:0, entradas:0, saidas:0 },
                 mao:{ recebido:0, emprestado:0, despesas:0, aportes:0, entradas:0, saidas:0 } };
   let nVendas = 0;
   for(const s of state.sales){
     if(!s.unified && novo(s.id)){
-      const custo = Number(s.cost) || 0;
-      if(s.origemCaixa === 'misto'){
-        const din = Math.min(custo, Math.max(0, Number(s.origemDinheiro) || 0));
-        mov.mao.emprestado += din; mov.pix.emprestado += custo - din;   // parte em dinheiro, o resto no Pix
-      } else mov[s.origemCaixa === 'dinheiro' ? 'mao' : 'pix'].emprestado += custo;
+      const c3 = custoPorBolso(s);
+      BOLSOS.forEach(b => mov[b].emprestado += c3[b]);
       nVendas++;
     }
     for(const i of s.installments) for(const p of instPayments(i)){
@@ -3925,18 +4045,18 @@ function caixaReal(){
     }
     // excedente/juros NÃO soma aqui: ele já entrou junto com o pagamento acima
   }
-  for(const e of state.expenses) if(novo(e.id)) mov[e.origemCaixa === 'dinheiro' ? 'mao' : 'pix'].despesas += Number(e.value) || 0;
+  for(const e of state.expenses) if(novo(e.id)){ const x = partesDe(e); BOLSOS.forEach(b => mov[b].despesas += x[b]); }
   for(const m of state.cashflow){
     if(!novo(m.id)) continue;
-    const v = Number(m.value) || 0, b = m.origemCaixa === 'dinheiro' ? 'mao' : 'pix';
-    if(m.kind === 'entrada'){ if(m.aporte) mov[b].aportes += v; else mov[b].entradas += v; } else mov[b].saidas += v;
+    const x = partesDe(m), campo = m.kind === 'entrada' ? (m.aporte ? 'aportes' : 'entradas') : 'saidas';
+    BOLSOS.forEach(b => mov[b][campo] += x[b]);
   }
   const r2 = (v) => Math.round(v * 100) / 100;
   const saldo = (b, ini) => r2(ini + mov[b].recebido - mov[b].emprestado - mov[b].despesas + mov[b].aportes + mov[b].entradas - mov[b].saidas);
-  const soma = (k) => r2(mov.pix[k] + mov.mao[k]);
-  const pixAtual = saldo('pix', pix0), maoAtual = saldo('mao', mao0);
-  return { pix0:r2(pix0), mao0:r2(mao0), base:r2(pix0 + mao0), em:c.em, mov, nVendas,
-           pixAtual, maoAtual, valor:r2(pixAtual + maoAtual),
+  const soma = (k) => r2(mov.pix[k] + mov.depix[k] + mov.mao[k]);
+  const pixAtual = saldo('pix', pix0), depixAtual = saldo('depix', depix0), maoAtual = saldo('mao', mao0);
+  return { pix0:r2(pix0), mao0:r2(mao0), depix0:r2(depix0), base:r2(pix0 + depix0 + mao0), em:c.em, mov, nVendas,
+           pixAtual, depixAtual, maoAtual, valor:r2(pixAtual + depixAtual + maoAtual),
            recebido:soma('recebido'), emprestado:soma('emprestado'), despesas:soma('despesas'),
            aportes:soma('aportes'), entradasMan:soma('entradas'), saidasMan:soma('saidas'),
            // compatibilidade com o cartão
@@ -4002,6 +4122,7 @@ function renderPatrimonio(){
       <div class="patri-item"><span class="dot cx"></span><div><span class="k">Em caixa · ${pct(cx)}</span><b class="mono ${p.caixa < -0.005 ? 'neg' : ''}">${fmtBRL(p.caixa)}</b>
         <div class="patri-bolsos">
           <span><i>📲 Pix</i><b class="mono ${cr.pixAtual < -0.005 ? 'neg' : ''}">${fmtBRL(cr.pixAtual)}</b></span>
+          <span><i>🟣 DePix</i><b class="mono ${cr.depixAtual < -0.005 ? 'neg' : ''}">${fmtBRL(cr.depixAtual)}</b></span>
           <span><i>💵 Dinheiro</i><b class="mono ${cr.maoAtual < -0.005 ? 'neg' : ''}">${fmtBRL(cr.maoAtual)}</b></span>
         </div>
         <small>Conferido ${quando.replace('informado em ', 'em ')}${(cr.recebido || cr.emprestado || cr.despesas || cr.aportes || cr.entradasMan || cr.saidasMan) ? ' · atualizado sozinho desde então' : ''}</small>
@@ -4017,11 +4138,11 @@ function renderPatrimonio(){
 
 const lerValorBR = (t) => { t = String(t || '').trim().replace(/[R$\s]/g, ''); if(t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); const v = parseFloat(t); return isFinite(v) && v >= 0 ? v : 0; };
 const fmtCampo = (v) => (Number(v) || 0).toFixed(2).replace('.', ',');
-let crCalc = { pix:0, mao:0 };
+let crCalc = { pix:0, depix:0, mao:0 };
 function contaBolso(c, b){
-  const f = window.fmtBRLReal, m = c.mov[b], ini = b === 'pix' ? c.pix0 : c.mao0;
+  const f = window.fmtBRLReal, m = c.mov[b], ini = c[b + '0'];
   const l = [`<div><span>Conferido em ${c.em ? fmtStampLocal(c.em) : '—'}</span><b>${f(ini)}</b></div>`];
-  if(m.recebido) l.push(`<div class="pos"><span>+ Recebido${b === 'pix' ? ' (Pix e Leo Maia, já sem taxa)' : ' em dinheiro'}</span><b>${f(m.recebido)}</b></div>`);
+  if(m.recebido) l.push(`<div class="pos"><span>+ Recebido${b === 'pix' ? ' no Pix' : b === 'depix' ? ' (Leo Maia e Satsails, já sem taxa)' : ' em dinheiro'}</span><b>${f(m.recebido)}</b></div>`);
   if(m.emprestado) l.push(`<div class="neg"><span>− Emprestado em vendas novas</span><b>${f(m.emprestado)}</b></div>`);
   if(m.despesas) l.push(`<div class="neg"><span>− Despesas</span><b>${f(m.despesas)}</b></div>`);
   if(m.aportes) l.push(`<div class="pos"><span>+ Aportes</span><b>${f(m.aportes)}</b></div>`);
@@ -4032,28 +4153,29 @@ function contaBolso(c, b){
 }
 window.abrirCaixaReal = () => {
   const c = caixaReal();
-  crCalc = { pix:c.pixAtual, mao:c.maoAtual };
+  crCalc = { pix:c.pixAtual, depix:c.depixAtual, mao:c.maoAtual };
   document.getElementById('crPix').value = fmtCampo(c.pixAtual);
+  document.getElementById('crDepix').value = fmtCampo(c.depixAtual);
   document.getElementById('crMao').value = fmtCampo(c.maoAtual);
   document.getElementById('crContaPix').innerHTML = contaBolso(c, 'pix');
+  document.getElementById('crContaDepix').innerHTML = contaBolso(c, 'depix');
   document.getElementById('crContaMao').innerHTML = contaBolso(c, 'mao');
   atualizarTotalCaixa();
   document.getElementById('modalCaixaReal').hidden = false;
 };
 function atualizarTotalCaixa(){
-  const pixTxt = document.getElementById('crPix').value.trim(), maoTxt = document.getElementById('crMao').value.trim();
-  const neg = (t) => /^-/.test(t);
-  const pix = (neg(pixTxt) ? -1 : 1) * lerValorBR(pixTxt.replace(/^-/, '')), mao = (neg(maoTxt) ? -1 : 1) * lerValorBR(maoTxt.replace(/^-/, ''));
-  const tot = Math.round((pix + mao) * 100) / 100;
+  const ler = (id) => { const t = document.getElementById(id).value.trim(); return (/^-/.test(t) ? -1 : 1) * lerValorBR(t.replace(/^-/, '')); };
+  const pix = ler('crPix'), depix = ler('crDepix'), mao = ler('crMao');
+  const tot = Math.round((pix + depix + mao) * 100) / 100;
   document.getElementById('crTotal').textContent = window.fmtBRLReal(tot);
-  const dPix = Math.round((pix - crCalc.pix) * 100) / 100, dMao = Math.round((mao - crCalc.mao) * 100) / 100;
-  const mudou = Math.abs(dPix) >= 0.005 || Math.abs(dMao) >= 0.005;
+  const dPix = Math.round((pix - crCalc.pix) * 100) / 100, dDep = Math.round((depix - crCalc.depix) * 100) / 100, dMao = Math.round((mao - crCalc.mao) * 100) / 100;
+  const mudou = Math.abs(dPix) >= 0.005 || Math.abs(dDep) >= 0.005 || Math.abs(dMao) >= 0.005;
   const el = document.getElementById('crDif');
   if(!mudou){ el.className = 'cr-dif'; el.textContent = 'Igual ao que o app calculou.'; }
   else {
     const txt = (d, nome) => Math.abs(d) < 0.005 ? '' : `${nome}: ${window.fmtBRLReal(Math.abs(d))} ${d > 0 ? 'a mais' : 'a menos'}`;
     el.className = 'cr-dif alterado';
-    el.innerHTML = 'Você alterou — ' + [txt(dPix, 'Pix'), txt(dMao, 'Dinheiro')].filter(Boolean).join(' · ');
+    el.innerHTML = 'Você alterou — ' + [txt(dPix, 'Pix'), txt(dDep, 'DePix'), txt(dMao, 'Dinheiro')].filter(Boolean).join(' · ');
   }
   const btn = document.getElementById('crSalvar');
   btn.textContent = mudou ? 'Salvar valores corrigidos' : '✓ Está certo';
@@ -4061,19 +4183,19 @@ function atualizarTotalCaixa(){
   av.hidden = !(tot < -0.005);
   if(tot < -0.005) av.innerHTML = `O caixa está negativo: saiu mais dinheiro do que havia. <a href="#" onclick="document.getElementById('modalCaixaReal').hidden=true; abrirAporte(true); return false;">Registrar um aporte</a> ou corrija os valores.`;
   btn.disabled = tot < -0.005 && !mudou;
-  return { pix, mao };
+  return { pix, depix, mao };
 }
-['crPix', 'crMao'].forEach(id => document.getElementById(id).addEventListener('input', atualizarTotalCaixa));
-['crPix', 'crMao'].forEach(id => document.getElementById(id).addEventListener('focus', (e) => e.target.select()));
+['crPix', 'crDepix', 'crMao'].forEach(id => document.getElementById(id).addEventListener('input', atualizarTotalCaixa));
+['crPix', 'crDepix', 'crMao'].forEach(id => document.getElementById(id).addEventListener('focus', (e) => e.target.select()));
 document.getElementById('crMao').addEventListener('keydown', (e) => { if(e.key === 'Enter') document.getElementById('crSalvar').click(); });
 document.getElementById('closeModalCaixaReal').addEventListener('click', () => document.getElementById('modalCaixaReal').hidden = true);
 document.getElementById('modalCaixaReal').addEventListener('click', (e) => { if(e.target.id === 'modalCaixaReal') e.target.hidden = true; });
 document.getElementById('crSalvar').addEventListener('click', async () => {
-  const { pix, mao } = atualizarTotalCaixa();
-  state.settings.caixaReal = { pix: Math.round(pix * 100) / 100, mao: Math.round(mao * 100) / 100, em: new Date().toISOString() };
+  const { pix, depix, mao } = atualizarTotalCaixa();
+  state.settings.caixaReal = { pix: Math.round(pix * 100) / 100, depix: Math.round(depix * 100) / 100, mao: Math.round(mao * 100) / 100, em: new Date().toISOString() };
   await saveSettings();
   document.getElementById('modalCaixaReal').hidden = true;
-  toast(`Caixa conferido: Pix ${window.fmtBRLReal(pix)} · Dinheiro ${window.fmtBRLReal(mao)} ✓`);
+  toast(`Caixa conferido: Pix ${window.fmtBRLReal(pix)} · DePix ${window.fmtBRLReal(depix)} · Dinheiro ${window.fmtBRLReal(mao)} ✓`);
   renderDashboard();
 });
 
@@ -4081,7 +4203,7 @@ document.getElementById('crSalvar').addEventListener('click', async () => {
 let aporteFalta = 0;
 let aporteOrigem = 'pix';
 function definirOrigemAporte(o){
-  aporteOrigem = o === 'dinheiro' ? 'dinheiro' : 'pix';
+  aporteOrigem = ['dinheiro', 'depix'].includes(o) ? o : 'pix';
   document.querySelectorAll('#aporteOrigem .origem-op').forEach(b => b.classList.toggle('on', b.dataset.origem === aporteOrigem));
 }
 document.getElementById('aporteOrigem').addEventListener('click', (e) => { const b = e.target.closest('[data-origem]'); if(b) definirOrigemAporte(b.dataset.origem); });
@@ -4096,7 +4218,7 @@ window.abrirAporte = (forcar, botao) => {
     ? `Saiu mais dinheiro para os clientes do que havia no caixa. Faltaram <b>${window.fmtBRLReal(aporteFalta)}</b>.<br>Esse dinheiro veio de um aporte seu (por exemplo, pró-labore de outra empresa)?`
     : `Dinheiro que você colocou no negócio vindo de fora (por exemplo, pró-labore de outra empresa) para atender os clientes.${aporteFalta > 0 ? `<br><span class="neg">O caixa está negativo em ${window.fmtBRLReal(aporteFalta)}.</span>` : ''}`;
   // sugere o bolso que ficou negativo
-  definirOrigemAporte(cr.maoAtual < -0.005 && cr.pixAtual >= -0.005 ? 'dinheiro' : 'pix');
+  definirOrigemAporte(cr.pixAtual < -0.005 ? 'pix' : cr.depixAtual < -0.005 ? 'depix' : cr.maoAtual < -0.005 ? 'dinheiro' : 'pix');
   const auto = document.getElementById('aporteAuto');
   auto.textContent = `Automático: ${window.fmtBRLReal(aporteFalta)}`;
   document.getElementById('aporteOpcoes').hidden = !avisoFalta;
@@ -4113,10 +4235,10 @@ async function registrarAporte(valor, desc){
   valor = Math.round((Number(valor) || 0) * 100) / 100;
   if(valor <= 0){ toast('Informe um valor maior que zero.', true); return; }
   state.cashflow.push({ id: uid(), date: todayISO(), kind:'entrada', aporte:true, origemCaixa: aporteOrigem,
-    description: 'Aporte' + (desc ? ' — ' + desc : ' de capital') + (aporteOrigem === 'dinheiro' ? ' (dinheiro)' : ' (Pix)'), value: valor });
+    description: 'Aporte' + (desc ? ' — ' + desc : ' de capital') + ` (${NOME_BOLSO[bolsoOrigem(aporteOrigem)]})`, value: valor });
   await saveCashflow();
   document.getElementById('modalAporte').hidden = true;
-  toast(`Aporte de ${window.fmtBRLReal(valor)} no ${aporteOrigem === 'dinheiro' ? 'Dinheiro' : 'Pix'} registrado ✓`);
+  toast(`Aporte de ${window.fmtBRLReal(valor)} no ${NOME_BOLSO[bolsoOrigem(aporteOrigem)]} registrado ✓`);
   renderAll();
 }
 document.getElementById('aporteAuto').addEventListener('click', () => registrarAporte(aporteFalta, ''));
@@ -5525,7 +5647,7 @@ function buildCashMovements(){
           value: Number(p.value)||0,
           desc: `Recebimento — ${nome} (parc. ${inst.n})`,
           meta: methodLabel(p.method) + (taxa>0.005 ? ` · taxa ${fmtBRL(taxa)}` : '') + ((Number(p.extra)||0)>0.005 ? ` · inclui ${fmtBRL(p.extra)} de juros/extra` : ''),
-          source:'venda', removable:false,
+          source:'venda', removable:false, saleId:s.id, instN:inst.n, rawId:p.id,
         });
       }
     }
@@ -5535,7 +5657,7 @@ function buildCashMovements(){
       id:'exp_'+e.id, date:e.date, kind:'saida',
       value: Number(e.value)||0,
       desc: e.description || e.category || 'Despesa',
-      meta: e.category || 'despesa', source:'despesa', removable:false,
+      meta: (e.category || 'despesa') + ' · ' + nomeOrigem(e), source:'despesa', removable:false, rawId:e.id,
     });
   }
   for(const c of state.cashflow){
@@ -5543,13 +5665,14 @@ function buildCashMovements(){
       id:'cf_'+c.id, date:c.date, kind:c.kind,
       value: Number(c.value)||0,
       desc: c.description || (c.kind==='entrada'?'Entrada manual':'Saída manual'),
-      meta:'lançamento manual', source:'manual', removable:true, rawId:c.id,
+      meta:'lançamento manual · ' + nomeOrigem(c), source:'manual', removable:true, rawId:c.id,
     });
   }
   return mov;
 }
 
 document.getElementById('cxData').value = todayISO();
+document.getElementById('cxValor').addEventListener('input', () => origemManual.atualizar());
 function renderCaixa(){
   if(!document.getElementById('view-caixa').classList.contains('active')) return;
   const all = buildCashMovements();
@@ -5608,6 +5731,7 @@ function renderCaixa(){
           <div class="cx-val ${isIn?'in':'out'}">${isIn?'+':'−'} ${fmtBRL(m.value)}</div>
           <div class="cx-bal">saldo ${fmtBRL(balById[m.id])}</div>
         </div>
+        <button class="btn small ghost" onclick="abrirEditarMov('${m.id}')">Editar</button>
         ${m.removable ? `<button class="cx-del" onclick="deleteCashflow('${m.rawId}')" title="Remover lançamento">✕</button>` : ''}
       </div>`;
   }
@@ -5621,11 +5745,14 @@ document.getElementById('cxAdd').addEventListener('click', async () => {
   const valor = parseFloat(document.getElementById('cxValor').value);
   if(!date){ toast('Informe a data.', true); return; }
   if(isNaN(valor) || valor <= 0){ toast('Informe um valor válido.', true); document.getElementById('cxValor').focus(); return; }
-  state.cashflow.push({ id: uid(), date, kind, description: desc, value: Math.round(valor*100)/100 });
+  const origemCx = origemManual.ler();
+  if(!origemCx) return;
+  state.cashflow.push({ id: uid(), date, kind, description: desc, value: Math.round(valor*100)/100, ...origemCx });
   await saveCashflow();
   document.getElementById('cxDescricao').value = '';
   document.getElementById('cxValor').value = '';
   document.getElementById('cxData').value = todayISO();
+  origemManual.set(null, 0);
   toast(kind==='entrada' ? 'Entrada registrada ✓' : 'Saída registrada ✓');
   renderAll();
 });
@@ -5636,6 +5763,86 @@ window.deleteCashflow = async (id) => {
   toast('Lançamento removido.');
   renderAll();
 };
+
+/* ---- Editar / corrigir um registro do extrato ---- */
+let editMovAtual = null;
+function acharMov(m){
+  if(m.source === 'manual') return { reg: state.cashflow.find(c => c.id === m.rawId) };
+  if(m.source === 'despesa') return { reg: state.expenses.find(e => e.id === m.rawId) };
+  const sale = state.sales.find(x => x.id === m.saleId);
+  const inst = sale && sale.installments.find(i => i.n === m.instN);
+  return { sale, reg: inst && instPayments(inst).find(p => p.id === m.rawId) };
+}
+document.getElementById('edValor').addEventListener('input', () => origemEdicao.atualizar());
+window.abrirEditarMov = (movId) => {
+  const m = buildCashMovements().find(x => x.id === movId);
+  if(!m) return;
+  const { sale, reg } = acharMov(m);
+  if(!reg){ toast('Registro não encontrado.', true); return; }
+  if(sale && sale.mergedInto){ toast('Essa venda foi unificada: os pagamentos antigos ficam travados.', true); return; }
+  editMovAtual = m;
+  const pag = m.source === 'venda';
+  document.getElementById('edValor').value = reg.value;
+  document.getElementById('edData').value = reg.date;
+  document.getElementById('edDescBox').style.display = pag ? 'none' : '';
+  document.getElementById('edDesc').value = reg.description || '';
+  const forma = document.getElementById('edForma');
+  if(pag){
+    const ids = [...document.getElementById('pagMetodo').options].map(o => o.value);
+    if(!ids.includes(reg.method)) ids.push(reg.method);
+    forma.innerHTML = ids.map(id => `<option value="${id}">${escapeHtml(methodLabel(id))}</option>`).join('');
+    forma.value = reg.method;
+  } else origemEdicao.set(reg, Number(reg.value) || 0);
+  forma.closest('.field').style.display = pag ? '' : 'none';
+  document.getElementById('edCaixaBox').style.display = pag ? 'none' : '';
+  document.getElementById('edInfo').textContent = m.desc;
+  document.getElementById('modalEditMov').hidden = false;
+};
+function fecharEditarMov(){ document.getElementById('modalEditMov').hidden = true; editMovAtual = null; }
+document.getElementById('closeModalEditMov').addEventListener('click', fecharEditarMov);
+document.getElementById('modalEditMov').addEventListener('click', (e) => { if(e.target.id === 'modalEditMov') fecharEditarMov(); });
+document.getElementById('edSalvar').addEventListener('click', async () => {
+  const m = editMovAtual; if(!m) return;
+  const { sale, reg } = acharMov(m);
+  if(!reg){ fecharEditarMov(); return; }
+  const valor = Math.round(parseFloat(document.getElementById('edValor').value) * 100) / 100;
+  const data = document.getElementById('edData').value;
+  if(!(valor > 0)){ toast('Informe um valor válido.', true); return; }
+  if(!data){ toast('Informe a data.', true); return; }
+  const forma = document.getElementById('edForma').value;
+  const sinal = m.kind === 'entrada' ? 1 : -1;
+  const efeito = () => m.source === 'venda' ? efeitoPagamento(reg) : efeitoLancamento(reg, sinal);
+  const antes = efeito();
+  const origemEd = m.source === 'venda' ? null : origemEdicao.ler();
+  if(m.source !== 'venda' && !origemEd) return;
+  reg.value = valor;
+  reg.date = data;
+  if(m.source === 'venda'){
+    if(forma !== reg.method){
+      const met = methodById(forma);
+      reg.method = forma;
+      reg.manualFeeRate = 0;
+      reg.feeFixed = met ? (met.fixed || 0) : 0;
+      reg.feePercent = met ? (met.percent || 0) : 0;
+      if(forma === 'pix' || forma === 'dinheiro') reg.pending = false;
+    }
+    // juros/extra não pode ficar maior que o próprio pagamento
+    if(reg.extra){
+      const dif = Math.round((valor - m.value) * 100) / 100;
+      reg.extra = Math.max(0, Math.min(valor, Math.round((Number(reg.extra) + dif) * 100) / 100));
+    }
+    recomputeSaleCredits(sale);
+    await saveSales();
+  } else {
+    reg.description = document.getElementById('edDesc').value.trim();
+    Object.assign(reg, origemEd);
+    if(m.source === 'manual') await saveCashflow(); else await saveExpenses();
+  }
+  await ajustarConferido(antes, efeito());
+  fecharEditarMov();
+  toast('Registro corrigido ✓');
+  renderAll();
+});
 
 /* ---- Despesas ---- */
 function renderDespesas(){
@@ -6186,6 +6393,14 @@ async function boot(){
   setTimeout(() => { try{ abrirAporte(false); }catch(e){ console.warn('aporte', e); } }, 900);
 }
 boot();
+
+const origemVenda = seletorCaixa('vOrigem', valorDe('vCusto'));
+origemVenda.set(null, 0);
+const origemDespesa = seletorCaixa('despForma', valorDe('despValor'));
+origemDespesa.set(null, 0);
+const origemManual = seletorCaixa('cxForma', valorDe('cxValor'));
+origemManual.set(null, 0);
+const origemEdicao = seletorCaixa('edCaixa', valorDe('edValor'));
 </script>
 </body>
 </html>
